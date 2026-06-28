@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - E-Learn Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>All Courses</h1>
+    <p>Expand your skills with our expert-led courses</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- Search & Filter -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 Search courses..." value="<%= search || '' %>" class="form-control search-input">
+      <select id="categoryFilter" class="form-control">
+        <option value="">All Categories</option>
+        <% categories.forEach(cat => { %>
+          <option value="<%= cat.id %>" <%= category == cat.id ? 'selected' : '' %>><%= cat.name %></option>
+        <% }) %>
+      </select>
+      <select id="levelFilter" class="form-control">
+        <option value="">All Levels</option>
+        <option value="beginner" <%= level === 'beginner' ? 'selected' : '' %>>Beginner</option>
+        <option value="intermediate" <%= level === 'intermediate' ? 'selected' : '' %>>Intermediate</option>
+        <option value="advanced" <%= level === 'advanced' ? 'selected' : '' %>>Advanced</option>
+      </select>
+    </div>
+
+    <!-- Courses Grid -->
+    <div class="courses-grid" id="coursesGrid">
+      <% courses.forEach(course => { %>
+      <div class="course-card">
+        <% if (course.thumbnail) { %>
+          <img src="<%= course.thumbnail %>" alt="<%= course.title %>" class="course-thumb">
+        <% } else { %>
+          <div class="course-thumb-placeholder">📚</div>
+        <% } %>
+        <div class="course-info">
+          <span class="course-level level-<%= course.level %>"><%= course.level %></span>
+          <h3><%= course.title %></h3>
+          <p class="course-instructor">by <%= course.instructor_name %></p>
+          <p class="course-desc"><%= course.description ? course.description.substring(0, 80) + '...' : '' %></p>
+          <div class="course-meta">
+            <span>⭐ <%= parseFloat(course.rating || 0).toFixed(1) %></span>
+            <span>👥 <%= course.total_students %></span>
+            <span class="course-price"><%= course.price > 0 ? '₹' + course.price : 'Free' %></span>
+          </div>
+          <a href="/courses/<%= course.slug %>" class="btn btn-primary btn-sm mt-1">View Course</a>
+        </div>
+      </div>
+      <% }) %>
+      <% if (courses.length === 0) { %>
+        <p class="no-results">No courses found. Try a different search.</p>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+
+<script>
+let searchTimer;
+function doSearch() {
+  const search = document.getElementById('searchInput').value;
+  const category = document.getElementById('categoryFilter').value;
+  const level = document.getElementById('levelFilter').value;
+  const url = `/courses?search=${encodeURIComponent(search)}&category=${category}&level=${level}`;
+
+  fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(r => r.json())
+    .then(data => {
+      const grid = document.getElementById('coursesGrid');
+      if (data.courses.length === 0) {
+        grid.innerHTML = '<p class="no-results">No courses found.</p>';
+        return;
+      }
+      grid.innerHTML = data.courses.map(c => `
+        <div class="course-card">
+          ${c.thumbnail ? `<img src="${c.thumbnail}" class="course-thumb" alt="${c.title}">` : '<div class="course-thumb-placeholder">📚</div>'}
+          <div class="course-info">
+            <span class="course-level level-${c.level}">${c.level}</span>
+            <h3>${c.title}</h3>
+            <p class="course-instructor">by ${c.instructor_name}</p>
+            <div class="course-meta">
+              <span>⭐ ${parseFloat(c.rating || 0).toFixed(1)}</span>
+              <span>👥 ${c.total_students}</span>
+              <span class="course-price">${c.price > 0 ? '₹' + c.price : 'Free'}</span>
+            </div>
+            <a href="/courses/${c.slug}" class="btn btn-primary btn-sm mt-1">View Course</a>
+          </div>
+        </div>
+      `).join('');
+    });
+}
+
+document.getElementById('searchInput').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(doSearch, 400);
+});
+document.getElementById('categoryFilter').addEventListener('change', doSearch);
+document.getElementById('levelFilter').addEventListener('change', doSearch);
+</script>
+</body>
+</html>

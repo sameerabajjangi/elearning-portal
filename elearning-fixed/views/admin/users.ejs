@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - E-Learn Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>Manage Users</h1>
+    <a href="/admin" class="btn btn-outline btn-sm">← Back to Admin</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Verified</th><th>Joined</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% users.forEach((u, i) => { %>
+          <tr>
+            <td><%= i + 1 %></td>
+            <td><%= u.name %></td>
+            <td><%= u.email %></td>
+            <td>
+              <form action="/admin/users/<%= u.id %>/toggle-role" method="POST" style="display:inline">
+                <select name="role" class="form-control-sm" onchange="this.form.submit()">
+                  <option value="student" <%= u.role==='student'?'selected':'' %>>Student</option>
+                  <option value="instructor" <%= u.role==='instructor'?'selected':'' %>>Instructor</option>
+                  <option value="admin" <%= u.role==='admin'?'selected':'' %>>Admin</option>
+                </select>
+              </form>
+            </td>
+            <td><%= u.is_verified ? '✅' : '❌' %></td>
+            <td><%= new Date(u.created_at).toLocaleDateString() %></td>
+            <td>
+              <% if (u.role !== 'admin') { %>
+              <form action="/admin/users/<%= u.id %>/delete" method="POST" onsubmit="return confirm('Delete this user?')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+              <% } %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

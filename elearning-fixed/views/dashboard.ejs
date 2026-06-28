@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - E-Learn Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<%- include('partials/navbar') %>
+
+<section class="section">
+  <div class="container">
+    <h1>Welcome, <%= user.name %> 👋</h1>
+    <p class="role-badge">Role: <span class="badge"><%= user.role %></span></p>
+
+    <!-- Student Dashboard -->
+    <% if (user.role === 'student') { %>
+    <h2 class="mt-2">My Enrolled Courses</h2>
+    <% if (enrollments && enrollments.length > 0) { %>
+    <div class="courses-grid">
+      <% enrollments.forEach(e => { %>
+      <div class="course-card">
+        <% if (e.thumbnail) { %>
+          <img src="<%= e.thumbnail %>" class="course-thumb" alt="<%= e.title %>">
+        <% } else { %>
+          <div class="course-thumb-placeholder">📚</div>
+        <% } %>
+        <div class="course-info">
+          <h3><%= e.title %></h3>
+          <p class="course-instructor">by <%= e.instructor_name %></p>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" style="width:<%= e.progress %>%"></div>
+          </div>
+          <small><%= e.progress %>% complete</small>
+          <a href="/courses/<%= e.slug %>" class="btn btn-primary btn-sm mt-1">Continue</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <p>You haven't enrolled in any courses yet.</p>
+      <a href="/courses" class="btn btn-primary">Browse Courses</a>
+    </div>
+    <% } %>
+
+    <!-- Instructor Dashboard -->
+    <% } else if (user.role === 'instructor') { %>
+    <div class="stats-row">
+      <div class="stat-card">📚 <strong><%= myCourses ? myCourses.length : 0 %></strong><span>Courses Created</span></div>
+      <div class="stat-card">👥 <strong><%= totalStudents || 0 %></strong><span>Total Students</span></div>
+    </div>
+    <div class="dashboard-actions">
+      <a href="/courses/manage/create" class="btn btn-primary">+ Create New Course</a>
+    </div>
+    <h2 class="mt-2">My Courses</h2>
+    <% if (myCourses && myCourses.length > 0) { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Title</th><th>Level</th><th>Price</th><th>Students</th><th>Status</th></tr></thead>
+        <tbody>
+          <% myCourses.forEach(c => { %>
+          <tr>
+            <td><a href="/courses/<%= c.slug %>"><%= c.title %></a></td>
+            <td><span class="badge"><%= c.level %></span></td>
+            <td><%= c.price > 0 ? '₹' + c.price : 'Free' %></td>
+            <td><%= c.total_students %></td>
+            <td><span class="badge <%= c.is_published ? 'badge-success' : 'badge-warning' %>"><%= c.is_published ? 'Published' : 'Draft' %></span></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <p>You haven't created any courses yet.</p>
+      <a href="/courses/manage/create" class="btn btn-primary">Create First Course</a>
+    </div>
+    <% } %>
+    <% } %>
+
+    <!-- Analytics Chart -->
+    <div class="chart-section mt-3">
+      <h2>📊 Enrollment Analytics</h2>
+      <div class="chart-wrap">
+        <canvas id="enrollChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+
+<script>
+const chartData = <%- chartData %>;
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const labels = chartData.map(d => months[(d.month || d.month) - 1] || d.month);
+const values = chartData.map(d => d.count);
+
+new Chart(document.getElementById('enrollChart'), {
+  type: 'bar',
+  data: {
+    labels: labels.length ? labels : ['No Data'],
+    datasets: [{
+      label: 'Enrollments',
+      data: values.length ? values : [0],
+      backgroundColor: 'rgba(108, 99, 255, 0.7)',
+      borderColor: '#6c63ff',
+      borderWidth: 2,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+  }
+});
+</script>
+</body>
+</html>

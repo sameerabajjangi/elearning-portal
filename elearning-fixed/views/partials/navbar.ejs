@@ -1,0 +1,27 @@
+<nav class="navbar">
+  <div class="container nav-container">
+    <a href="/" class="nav-brand">
+      <span class="brand-icon">📚</span> E-Learn Portal
+    </a>
+    <div class="nav-menu" id="navMenu">
+      <a href="/courses" class="nav-link">Courses</a>
+      <% if (locals.user) { %>
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <% if (locals.user.role === 'admin') { %>
+          <a href="/admin" class="nav-link">Admin</a>
+        <% } %>
+        <% if (locals.user.role === 'instructor' || locals.user.role === 'admin') { %>
+          <a href="/courses/manage/create" class="nav-link">+ Course</a>
+        <% } %>
+        <div class="nav-user">
+          <span class="user-name">👤 <%= locals.user.name %></span>
+          <a href="/auth/logout" class="btn btn-sm btn-outline">Logout</a>
+        </div>
+      <% } else { %>
+        <a href="/auth/login" class="btn btn-sm btn-outline">Login</a>
+        <a href="/auth/register" class="btn btn-sm btn-primary">Register</a>
+      <% } %>
+    </div>
+    <button class="nav-toggle" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
+  </div>
+</nav>

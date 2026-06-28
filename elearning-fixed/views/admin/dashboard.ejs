@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - E-Learn Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+
+<section class="section">
+  <div class="container">
+    <h1>🛡️ Admin Dashboard</h1>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card purple">👥 <strong><%= totalUsers %></strong><span>Total Users</span></div>
+      <div class="stat-card blue">📚 <strong><%= totalCourses %></strong><span>Total Courses</span></div>
+      <div class="stat-card green">🎓 <strong><%= totalEnrollments %></strong><span>Enrollments</span></div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="admin-links">
+      <a href="/admin/users" class="btn btn-outline">Manage Users</a>
+      <a href="/admin/courses" class="btn btn-outline">Manage Courses</a>
+      <a href="/courses/manage/create" class="btn btn-primary">+ New Course</a>
+    </div>
+
+    <!-- Chart -->
+    <div class="chart-section mt-3">
+      <h2>📊 Monthly Enrollments</h2>
+      <div class="chart-wrap">
+        <canvas id="adminChart"></canvas>
+      </div>
+    </div>
+
+    <div class="two-col mt-3">
+      <!-- Recent Users -->
+      <div>
+        <h2>Recent Users</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Verified</th></tr></thead>
+            <tbody>
+              <% recentUsers.forEach(u => { %>
+              <tr>
+                <td><%= u.name %></td>
+                <td><%= u.email %></td>
+                <td><span class="badge"><%= u.role %></span></td>
+                <td><%= u.is_verified ? '✅' : '❌' %></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Courses -->
+      <div>
+        <h2>Recent Courses</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Title</th><th>Instructor</th><th>Status</th></tr></thead>
+            <tbody>
+              <% recentCourses.forEach(c => { %>
+              <tr>
+                <td><a href="/courses/<%= c.slug %>"><%= c.title.substring(0,30) %>...</a></td>
+                <td><%= c.instructor_name %></td>
+                <td><span class="badge <%= c.is_published ? 'badge-success' : 'badge-warning' %>"><%= c.is_published ? 'Live' : 'Draft' %></span></td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+
+<script>
+const chartData = <%- chartData %>;
+new Chart(document.getElementById('adminChart'), {
+  type: 'line',
+  data: {
+    labels: chartData.map(d => d.month),
+    datasets: [{
+      label: 'Enrollments',
+      data: chartData.map(d => d.count),
+      backgroundColor: 'rgba(108,99,255,0.2)',
+      borderColor: '#6c63ff',
+      borderWidth: 3,
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#6c63ff'
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+</body>
+</html>

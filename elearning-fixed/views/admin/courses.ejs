@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - E-Learn Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+
+<section class="page-header">
+  <div class="container">
+    <h1>Manage Courses</h1>
+    <a href="/admin" class="btn btn-outline btn-sm">← Back to Admin</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>#</th><th>Title</th><th>Instructor</th><th>Level</th><th>Price</th><th>Students</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% courses.forEach((c, i) => { %>
+          <tr>
+            <td><%= i + 1 %></td>
+            <td><a href="/courses/<%= c.slug %>"><%= c.title %></a></td>
+            <td><%= c.instructor_name %></td>
+            <td><span class="badge"><%= c.level %></span></td>
+            <td><%= c.price > 0 ? '₹' + c.price : 'Free' %></td>
+            <td><%= c.total_students %></td>
+            <td><span class="badge <%= c.is_published ? 'badge-success' : 'badge-warning' %>"><%= c.is_published ? 'Published' : 'Draft' %></span></td>
+            <td class="action-btns">
+              <form action="/admin/courses/<%= c.id %>/publish" method="POST" style="display:inline">
+                <button type="submit" class="btn btn-sm <%= c.is_published ? 'btn-warning' : 'btn-success' %>">
+                  <%= c.is_published ? 'Unpublish' : 'Publish' %>
+                </button>
+              </form>
+              <form action="/admin/courses/<%= c.id %>/delete" method="POST" style="display:inline" onsubmit="return confirm('Delete this course?')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+</body>
+</html>

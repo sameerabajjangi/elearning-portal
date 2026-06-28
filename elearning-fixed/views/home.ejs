@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/navbar') %>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-content">
+    <h1>Learn Without Limits</h1>
+    <p>Start, switch, or advance your career with thousands of courses from expert instructors.</p>
+    <div class="hero-actions">
+      <a href="/courses" class="btn btn-primary btn-lg">Browse Courses</a>
+      <a href="/auth/register" class="btn btn-outline btn-lg">Join Free</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong><%= totalCourses %>+</strong><span>Courses</span></div>
+      <div class="stat"><strong><%= totalStudents %>+</strong><span>Students</span></div>
+      <div class="stat"><strong>50+</strong><span>Instructors</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Browse Categories</h2>
+    <div class="categories-grid">
+      <% categories.forEach(cat => { %>
+      <a href="/courses?category=<%= cat.id %>" class="category-card">
+        <span class="cat-icon">📘</span>
+        <span><%= cat.name %></span>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Courses -->
+<section class="section bg-light">
+  <div class="container">
+    <h2 class="section-title">Featured Courses</h2>
+    <div class="courses-grid">
+      <% featuredCourses.forEach(course => { %>
+      <div class="course-card">
+        <% if (course.thumbnail) { %>
+          <img src="<%= course.thumbnail %>" alt="<%= course.title %>" class="course-thumb">
+        <% } else { %>
+          <div class="course-thumb-placeholder">📚</div>
+        <% } %>
+        <div class="course-info">
+          <span class="course-level level-<%= course.level %>"><%= course.level %></span>
+          <h3><%= course.title %></h3>
+          <p class="course-instructor">by <%= course.instructor_name %></p>
+          <div class="course-meta">
+            <span>⭐ <%= parseFloat(course.rating || 0).toFixed(1) %></span>
+            <span>👥 <%= course.total_students %></span>
+            <span class="course-price"><%= course.price > 0 ? '₹' + course.price : 'Free' %></span>
+          </div>
+          <a href="/courses/<%= course.slug %>" class="btn btn-primary btn-sm mt-1">View Course</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <div class="text-center mt-2">
+      <a href="/courses" class="btn btn-outline">See All Courses</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container text-center">
+    <h2>Ready to Start Learning?</h2>
+    <p>Join thousands of students already learning on E-Learn Portal</p>
+    <a href="/auth/register" class="btn btn-primary btn-lg">Get Started Free</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+</body>
+</html>
